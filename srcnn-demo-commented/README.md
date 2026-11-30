@@ -16,6 +16,18 @@ Then install the remaining requirements:
 python -m pip install -r requirements.txt
 ```
 
+## Training
+
+From the `implementation` directory, run:
+
+```bash
+python patchify_image.py
+
+python bicubic.py --path ../datasets/Set14/original ../datasets/Set5/original --scale-factor 2x
+
+python train.py --epochs 2500
+```
+
 Resources:
 https://debuggercafe.com/srcnn-implementation-in-pytorch-for-image-super-resolution/
 
