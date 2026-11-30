@@ -2,3 +2,4 @@ torch
 pillow
 tqdm
 opencv-python
+matplotlib
