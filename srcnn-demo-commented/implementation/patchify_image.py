@@ -69,3 +69,11 @@ def create_patches(
                     f"{out_lr_path}/{image_name}_{counter}.png",
                     high_res_upscale
                 )
+
+
+if __name__ == '__main__':
+    create_patches(
+        ['../datasets/T91'],
+        '../datasets/t91_hr_patches',
+        '../datasets/t91_lr_patches'
+    )
