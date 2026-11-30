@@ -1,2 +1,7 @@
 datasets/
 datasets/*
+input/
+input/*
+outputs
+outpus/*
+__pycache__/
