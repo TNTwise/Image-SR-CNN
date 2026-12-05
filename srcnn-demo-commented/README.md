@@ -4,10 +4,10 @@ https://drive.google.com/drive/folders/1B3DJGQKB6eNdwuQIhdskA64qUuVKLZ9u
 
 ## Installation
 
-Install `patchify` separately, without dependencies:
+Install `patchify` and `spandrel` separately, without dependencies:
 
 ```bash
-python -m pip install patchify --no-deps
+python -m pip install patchify spandrel --no-deps
 ```
 
 Then install the remaining requirements:
