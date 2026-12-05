@@ -74,6 +74,18 @@ train_loader, valid_loader = get_dataloaders(dataset_train, dataset_valid)
 print(f"Training samples: {len(dataset_train)}")
 print(f"Validation samples: {len(dataset_valid)}")
 
+def align_spatial_dimensions(outputs, label):
+    output_height, output_width = outputs.shape[-2:]
+    label_height, label_width = label.shape[-2:]
+    if abs(output_height - label_height) > 1 or abs(output_width - label_width) > 1:
+        raise ValueError(
+            "Model output and label dimensions differ by more than one pixel: "
+            f"{outputs.shape[-2:]} vs {label.shape[-2:]}"
+        )
+    height = min(output_height, label_height)
+    width = min(output_width, label_width)
+    return outputs[..., :height, :width], label[..., :height, :width]
+
 def train(model, dataloader):
     model.train()
     running_loss = 0.0
@@ -85,6 +97,7 @@ def train(model, dataloader):
         # Zero grad the optimizer.
         optimizer.zero_grad()
         outputs = model(image_data)
+        outputs, label = align_spatial_dimensions(outputs, label)
         loss = criterion(outputs, label)
         # Backpropagation.
         loss.backward()
@@ -108,6 +121,7 @@ def validate(model, dataloader, epoch):
             label = data[1].to(device)
             
             outputs = model(image_data)
+            outputs, label = align_spatial_dimensions(outputs, label)
             loss = criterion(outputs, label)
             # Add loss of each item (total items in a batch = batch size) .
             running_loss += loss.item()
