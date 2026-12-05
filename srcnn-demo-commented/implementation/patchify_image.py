@@ -15,11 +15,14 @@ import matplotlib.gridspec as gridspec
 import glob as glob
 import os
 import cv2
-SHOW_PATCHES = False
-STRIDE = 14
-SIZE = 32
-
-from SelectModel import MODEL, ModelEnum
+from hyperparameters import (
+    MODEL,
+    ModelEnum,
+    PATCH_SIZE,
+    PATCH_STRIDE,
+    SHOW_PATCHES,
+    UPSCALE_FACTOR,
+)
 
 
 def show_patches(patches):
@@ -47,8 +50,9 @@ def create_patches(
         image = Image.open(image_path)
         image_name = image_path.split(os.path.sep)[-1].split('.')[0]
         w, h = image.size
-        # Create patches of size (32, 32, 3)
-        patches = patchify.patchify(np.array(image), (32, 32, 3), STRIDE)
+        patches = patchify.patchify(
+            np.array(image), (PATCH_SIZE, PATCH_SIZE, 3), PATCH_STRIDE
+        )
         if SHOW_PATCHES:
             show_patches(patches)
         counter = 0
@@ -63,7 +67,7 @@ def create_patches(
                 )
                 # Convert to bicubic and save.
                 h, w, _ = patch.shape
-                image = cv2.resize(patch, (int(w*0.5), int(h*0.5)), 
+                image = cv2.resize(patch, (int(w/UPSCALE_FACTOR), int(h/UPSCALE_FACTOR)),
                                         interpolation=cv2.INTER_CUBIC)
                 if MODEL == ModelEnum.SRCNN:
                     # Now upscale using BICUBIC. (ONLY IF SRCNN)

@@ -18,19 +18,9 @@ python -m pip install -r requirements.txt
 
 ## Training
 
-Select your choice of model to train from implementation/SelectModel.py
+Set the model and hyperparameters in `implementation/hyperparameters.py`.
 
-```python
-
-from enum import Enum
-class ModelEnum(Enum): 
-    SPAN = "SPAN"
-    SRCNN = "SRCNN"
-    FDAT = "FDAT"
-
-MODEL = ModelEnum.SPAN # <<<--- CHOOSE HERE!!!!!!!!!!!!!!
-# DO BEFORE YOU START ANYTHING
-```
+The training script's `--epochs` option can still override the configured default.
 
 From the `implementation` directory, run:
 

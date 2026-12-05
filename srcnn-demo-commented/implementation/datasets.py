@@ -7,8 +7,7 @@ import numpy as np
 import glob as glob
 from torch.utils.data import DataLoader, Dataset
 from PIL import Image
-TRAIN_BATCH_SIZE = 128
-TEST_BATCH_SIZE = 1
+from hyperparameters import TEST_BATCH_SIZE, TRAIN_BATCH_SIZE
 
 class SRCNNDataset(Dataset):
     def __init__(self, image_paths, label_paths):

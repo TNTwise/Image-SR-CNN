@@ -15,23 +15,33 @@ import argparse
 from tqdm import tqdm
 from datasets import get_datasets, get_dataloaders
 from utils import (
-    psnr, save_model, save_model_state, 
+    save_model, save_model_state, 
     save_plot, save_validation_results
 )
+from psnr import psnr
 
-from SelectModel import MODEL, ModelEnum
+from hyperparameters import (
+    EPOCHS,
+    LEARNING_RATE,
+    MODEL,
+    ModelEnum,
+    SAVE_CHECKPOINT_INTERVAL,
+    SAVE_VALIDATION_RESULTS,
+    UPSCALE_FACTOR,
+    VALIDATION_RESULTS_INTERVAL,
+)
 
 # Constants
 TRAIN_LABEL_PATHS = '../datasets/t91_hr_patches'
 TRAN_IMAGE_PATHS = '../datasets/t91_lr_patches'
 VALID_LABEL_PATHS = '../input/test_hr'
-VALID_IMAGE_PATHS = '../input/test_bicubic_rgb_2x'
-SAVE_VALIDATION_RESULTS = True
+VALID_IMAGE_PATHS = f'../input/test_bicubic_rgb_{UPSCALE_FACTOR}x'
 os.makedirs('../outputs/valid_results', exist_ok=True)
+os.makedirs('../outputs/models', exist_ok=True)
 
 parser = argparse.ArgumentParser()
 parser.add_argument(
-    '-e', '--epochs', default=100, type=int,
+    '-e', '--epochs', default=EPOCHS, type=int,
     help='number of epochs to train for'
 )
 parser.add_argument(
@@ -40,9 +50,8 @@ parser.add_argument(
 )
 args = vars(parser.parse_args())
 
-# Hyper parameters
 epochs = args['epochs'] # Number of epochs to train the model for.
-lr = 0.001 # Learning rate.
+lr = LEARNING_RATE
 device = 'cuda' if torch.cuda.is_available() else 'cpu'
 
 # Initialize the model.
@@ -55,9 +64,9 @@ match MODEL:
     case ModelEnum.SRCNN:
         model = srcnn.SRCNN().to(device)
     case ModelEnum.SPAN:
-        model = span.SPAN(3,3, upscale=2).to(device) # we are only doing 2x scale here.
+        model = span.SPAN(3,3, upscale=UPSCALE_FACTOR).to(device)
     case ModelEnum.FDAT:
-        model = fdat.FDAT(num_in_ch=3, num_out_ch=3, scale=2).to(device) # have fun with this one jack. Remember: You picked this
+        model = fdat.FDAT(num_in_ch=3, num_out_ch=3, scale=UPSCALE_FACTOR).to(device)
 if args['weights'] is not None:
     print('Loading weights to resume training...')
     checkpoint = torch.load(args['weights'])
@@ -130,7 +139,7 @@ def validate(model, dataloader, epoch):
             running_psnr += batch_psnr
             # For saving the batch samples for the validation results
             # every 500 epochs.
-            if SAVE_VALIDATION_RESULTS and (epoch % 500) == 0:
+            if SAVE_VALIDATION_RESULTS and (epoch % VALIDATION_RESULTS_INTERVAL) == 0:
                 save_validation_results(outputs, epoch, bi)
     final_loss = running_loss/len(dataloader.dataset)
     final_psnr = running_psnr/len(dataloader)
@@ -153,11 +162,11 @@ for epoch in range(epochs):
     
     # Save model with all information every 100 epochs. Can be used 
     # resuming training.
-    if (epoch+1) % 100 == 0:
-        save_model(epoch, model, optimizer, criterion)
+    if (epoch+1) % SAVE_CHECKPOINT_INTERVAL == 0:
+        save_model(epoch, model, optimizer, criterion, epoch)
     # Save the model state dictionary only every epoch. Small size, 
     # can be used for inference.
-    save_model_state(model)
+    save_model_state(model, epoch)
     # Save the PSNR and loss plots every epoch.
     save_plot(train_loss, val_loss, train_psnr, val_psnr)
 end = time.time()
