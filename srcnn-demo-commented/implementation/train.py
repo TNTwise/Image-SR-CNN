@@ -2,9 +2,9 @@
 The actual training script.
 """
 # architectures
-import srcnn
-import span
-import fdat
+import archs.srcnn as srcnn
+import archs.span as span
+import archs.fdat as fdat
 
 import torch
 import time
