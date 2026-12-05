@@ -4,4 +4,4 @@ class ModelEnum(Enum):
     SRCNN = "SRCNN"
     FDAT = "FDAT"
 
-MODEL = ModelEnum.SPAN
+MODEL = ModelEnum.FDAT
