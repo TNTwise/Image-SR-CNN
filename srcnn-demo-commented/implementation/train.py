@@ -1,16 +1,18 @@
 """
 The actual training script.
 """
-import torch
-import time
+# architectures
 import srcnn
 import span
+import fdat
+
+import torch
+import time
 import torch.optim as optim
 import torch.nn as nn
 import os
 import argparse
 from tqdm import tqdm
-from enum import Enum
 from datasets import get_datasets, get_dataloaders
 from utils import (
     psnr, save_model, save_model_state, 
@@ -54,7 +56,8 @@ match MODEL:
         model = srcnn.SRCNN().to(device)
     case ModelEnum.SPAN:
         model = span.SPAN(3,3, upscale=2).to(device) # we are only doing 2x scale here.
-
+    case ModelEnum.FDAT:
+        model = fdat.FDAT(num_in_ch=3, num_out_ch=3, scale=2) # have fun with this one jack. Remember: You picked this
 if args['weights'] is not None:
     print('Loading weights to resume training...')
     checkpoint = torch.load(args['weights'])
