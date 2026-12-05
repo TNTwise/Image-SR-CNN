@@ -8,6 +8,8 @@ from PIL import Image
 import glob as glob
 import os
 import argparse
+from SelectModel import ModelEnum, MODEL
+
 # Construct the argument parser and parse the command line arguments.
 parser = argparse.ArgumentParser()
 parser.add_argument('-p', '--path', default='../input/Set14/original', 
@@ -50,7 +52,8 @@ for image in images:
     w, h = orig_img.size[:]
     print(f"Original image dimensions: {w}, {h}")
     orig_img.save(f"{save_path_hr}/{image_name}")
-    low_res_img = orig_img.resize((int(w*scale_factor), int(h*scale_factor)), Image.BICUBIC)
-    # Upscale using BICUBIC.
-    high_res_upscale = low_res_img.resize((w, h), Image.BICUBIC)
-    high_res_upscale.save(f"{save_path_lr}/{image_name}")
+    image = orig_img.resize((int(w*scale_factor), int(h*scale_factor)), Image.BICUBIC)
+    if MODEL == ModelEnum.SPAN:
+        # Upscale using BICUBIC. (only for SRCNN)
+        image = image.resize((w, h), Image.BICUBIC)
+    image.save(f"{save_path_lr}/{image_name}")
