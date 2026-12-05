@@ -29,7 +29,7 @@ model = torch.load(MODEL_PATH)
 SRCNN.load_state_dict(model)
 
 image = Image.open(IMAGE_PATH).convert('RGB')
-image.resize([image.width*2, image.height*2], resample=Image.Resampling.BICUBIC)
+image = image.resize([image.width*2, image.height*2], resample=Image.Resampling.BICUBIC)
 image = np.array(image, dtype=np.float32)
 image /= 255.
 image = image.transpose([2, 0, 1])

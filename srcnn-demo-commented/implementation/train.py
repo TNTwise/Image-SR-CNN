@@ -4,16 +4,20 @@ The actual training script.
 import torch
 import time
 import srcnn
+import span
 import torch.optim as optim
 import torch.nn as nn
 import os
 import argparse
 from tqdm import tqdm
+from enum import Enum
 from datasets import get_datasets, get_dataloaders
 from utils import (
     psnr, save_model, save_model_state, 
     save_plot, save_validation_results
 )
+
+from SelectModel import MODEL, ModelEnum
 
 # Constants
 TRAIN_LABEL_PATHS = '../datasets/t91_hr_patches'
@@ -35,18 +39,26 @@ parser.add_argument(
 args = vars(parser.parse_args())
 
 # Hyper parameters
-epochs = args['epochs'] # Number of epochs to train the SRCNN model for.
+epochs = args['epochs'] # Number of epochs to train the model for.
 lr = 0.001 # Learning rate.
 device = 'cuda' if torch.cuda.is_available() else 'cpu'
 
 # Initialize the model.
 print('Computation device: ', device)
-model = srcnn.SRCNN().to(device)
+
+# load appropriate model
+print('loading model: ' + MODEL.__str__())
+
+match MODEL:
+    case ModelEnum.SRCNN:
+        model = srcnn.SRCNN().to(device)
+    case ModelEnum.SPAN:
+        model = span.SPAN(3,3, upscale=2).to(device) # we are only doing 2x scale here.
+
 if args['weights'] is not None:
     print('Loading weights to resume training...')
     checkpoint = torch.load(args['weights'])
     model.load_state_dict(checkpoint['model_state_dict'])
-print(model)
 # Optimizer.
 optimizer = optim.Adam(model.parameters(), lr=lr)
 # Loss function. 

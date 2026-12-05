@@ -19,6 +19,9 @@ SHOW_PATCHES = False
 STRIDE = 14
 SIZE = 32
 
+from SelectModel import MODEL, ModelEnum
+
+
 def show_patches(patches):
     plt.figure(figsize=(patches.shape[0], patches.shape[1]))
     gs = gridspec.GridSpec(patches.shape[0], patches.shape[1])
@@ -60,14 +63,15 @@ def create_patches(
                 )
                 # Convert to bicubic and save.
                 h, w, _ = patch.shape
-                low_res_img = cv2.resize(patch, (int(w*0.5), int(h*0.5)), 
+                image = cv2.resize(patch, (int(w*0.5), int(h*0.5)), 
                                         interpolation=cv2.INTER_CUBIC)
-                # Now upscale using BICUBIC.
-                high_res_upscale = cv2.resize(low_res_img, (w, h), 
+                if MODEL == ModelEnum.SRCNN:
+                    # Now upscale using BICUBIC. (ONLY IF SRCNN)
+                    image = cv2.resize(image, (w, h), 
                                             interpolation=cv2.INTER_CUBIC)
                 cv2.imwrite(
                     f"{out_lr_path}/{image_name}_{counter}.png",
-                    high_res_upscale
+                    image
                 )
 
 

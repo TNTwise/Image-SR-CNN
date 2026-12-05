@@ -18,6 +18,20 @@ python -m pip install -r requirements.txt
 
 ## Training
 
+Select your choice of model to train from implementation/SelectModel.py
+
+```python
+
+from enum import Enum
+class ModelEnum(Enum): 
+    SPAN = "SPAN"
+    SRCNN = "SRCNN"
+    FDAT = "FDAT"
+
+MODEL = ModelEnum.SPAN # <<<--- CHOOSE HERE!!!!!!!!!!!!!!
+# DO BEFORE YOU START ANYTHING
+```
+
 From the `implementation` directory, run:
 
 ```bash
