@@ -25,6 +25,7 @@ from hyperparameters import (
     LEARNING_RATE,
     MODEL,
     ModelEnum,
+    RANDOM_SEED,
     SAVE_CHECKPOINT_INTERVAL,
     SAVE_VALIDATION_RESULTS,
     UPSCALE_FACTOR,
@@ -53,6 +54,7 @@ args = vars(parser.parse_args())
 epochs = args['epochs'] # Number of epochs to train the model for.
 lr = LEARNING_RATE
 device = 'cuda' if torch.cuda.is_available() else 'cpu'
+torch.manual_seed(RANDOM_SEED)
 
 # Initialize the model.
 print('Computation device: ', device)

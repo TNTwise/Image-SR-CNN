@@ -41,3 +41,5 @@ SHOW_PATCHES = False
 SAVE_VALIDATION_RESULTS = True
 VALIDATION_RESULTS_INTERVAL = 500
 SAVE_CHECKPOINT_INTERVAL = 10 # (epochs) how often you want a model to save its checkpoint. Due to the instabaility of training SR models, we can do every 10 epoch
+
+RANDOM_SEED = 42
