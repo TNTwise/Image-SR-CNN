@@ -45,6 +45,14 @@ def create_patches(
     all_paths = []
     for input_path in input_paths:
         all_paths.extend(glob.glob(f"{input_path}/*"))
+    if not all_paths:
+        raise FileNotFoundError("No input images found to create patches.")
+
+    for output_path in (out_hr_path, out_lr_path):
+        for old_patch in glob.glob(f"{output_path}/*.png"):
+            if os.path.isfile(old_patch):
+                os.remove(old_patch)
+
     print(f"Creating patches for {len(all_paths)} images")
     for image_path in tqdm(all_paths, total=len(all_paths)):
         image = Image.open(image_path)

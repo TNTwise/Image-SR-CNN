@@ -21,6 +21,8 @@ python -m pip install -r requirements.txt
 Set the model and hyperparameters in `implementation/hyperparameters.py`.
 
 The training script's `--epochs` option can still override the configured default.
+When regenerating patches, `patchify_image.py` replaces existing PNG patches so
+patches created with different `PATCH_SIZE` values are not mixed.
 
 From the `implementation` directory, run:
 
