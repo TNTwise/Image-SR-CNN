@@ -71,7 +71,7 @@ match MODEL:
         model = fdat.FDAT(num_in_ch=3, num_out_ch=3, scale=UPSCALE_FACTOR).to(device)
 if args['weights'] is not None:
     print('Loading weights to resume training...')
-    checkpoint = torch.load(args['weights'])
+    checkpoint = torch.load(args['weights'], weights_only=False)
     model.load_state_dict(checkpoint['model_state_dict'])
 # Optimizer.
 optimizer = optim.Adam(model.parameters(), lr=lr)
