@@ -74,9 +74,9 @@ if args['weights'] is not None:
     checkpoint = torch.load(args['weights'], weights_only=False)
     model.load_state_dict(checkpoint['model_state_dict'])
 # Optimizer.
-optimizer = optim.Adam(model.parameters(), lr=lr)
+optimizer = optim.AdamW(model.parameters(), lr=lr)
 # Loss function. 
-criterion = nn.MSELoss()
+criterion = nn.L1Loss()
 dataset_train, dataset_valid = get_datasets(
     TRAN_IMAGE_PATHS, TRAIN_LABEL_PATHS,
     VALID_IMAGE_PATHS, VALID_LABEL_PATHS

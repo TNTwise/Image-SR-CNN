@@ -13,6 +13,7 @@ IMPLEMENTATION_DIR = PROJECT_DIR / "implementation"
 sys.path.insert(0, str(IMPLEMENTATION_DIR))
 
 from archs.span import SPAN
+
 from hyperparameters import UPSCALE_FACTOR
 
 
