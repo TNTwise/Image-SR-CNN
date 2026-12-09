@@ -12,7 +12,7 @@ PROJECT_DIR = SCRIPT_DIR.parent
 IMPLEMENTATION_DIR = PROJECT_DIR / "implementation"
 sys.path.insert(0, str(IMPLEMENTATION_DIR))
 
-from archs.span import SPAN
+from archs.srcnn import SRCNN
 
 from hyperparameters import UPSCALE_FACTOR
 
@@ -53,7 +53,7 @@ def main():
         parser.error(f"image file not found: {args.image}")
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    model = SPAN(3, 3, upscale=args.scale).to(device)
+    model = SRCNN().to(device)
     try:
         checkpoint = torch.load(args.weights, map_location=device, weights_only=True)
     except (TypeError, pickle.UnpicklingError):
@@ -67,7 +67,10 @@ def main():
     model.eval()
 
     image = Image.open(args.image).convert("RGB")
+    if isinstance(model, SRCNN):
+            image = image.resize(image.width *2, image.height*2, resample=Image.enum.BICUBIC)
     image_array = np.asarray(image, dtype=np.float32) / 255.0
+    
     input_tensor = torch.from_numpy(image_array.transpose(2, 0, 1)).unsqueeze(0)
     input_tensor = input_tensor.to(device)
 
