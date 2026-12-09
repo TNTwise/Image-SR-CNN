@@ -74,9 +74,9 @@ if args['weights'] is not None:
     checkpoint = torch.load(args['weights'], weights_only=False)
     model.load_state_dict(checkpoint['model_state_dict'])
 # Optimizer.
-optimizer = optim.AdamW(model.parameters(), lr=lr)
+optimizer = optim.Adam(model.parameters(), lr=lr)
 # Loss function. 
-criterion = nn.L1Loss()
+criterion = nn.MSELoss()
 dataset_train, dataset_valid = get_datasets(
     TRAN_IMAGE_PATHS, TRAIN_LABEL_PATHS,
     VALID_IMAGE_PATHS, VALID_LABEL_PATHS
@@ -115,7 +115,7 @@ def train(model, dataloader):
         # Update the parameters.
         optimizer.step()
         # Add loss of each item (total items in a batch = batch size).
-        running_loss += loss.item()
+        running_loss += loss.item() * image_data.size(0)
         # Calculate batch psnr (once every `batch_size` iterations).
         batch_psnr =  psnr(label, outputs)
         running_psnr += batch_psnr
@@ -135,7 +135,7 @@ def validate(model, dataloader, epoch):
             outputs, label = align_spatial_dimensions(outputs, label)
             loss = criterion(outputs, label)
             # Add loss of each item (total items in a batch = batch size) .
-            running_loss += loss.item()
+            running_loss += loss.item() * image_data.size(0)
             # Calculate batch psnr (once every `batch_size` iterations).
             batch_psnr = psnr(label, outputs)
             running_psnr += batch_psnr
