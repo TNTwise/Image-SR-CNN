@@ -68,7 +68,7 @@ def main():
 
     image = Image.open(args.image).convert("RGB")
     if isinstance(model, SRCNN):
-            image = image.resize(image.width *2, image.height*2, resample=Image.enum.BICUBIC)
+            image = image.resize(image.width *2, image.height*2, resample=Image.Resampling.BICUBIC)
     image_array = np.asarray(image, dtype=np.float32) / 255.0
     
     input_tensor = torch.from_numpy(image_array.transpose(2, 0, 1)).unsqueeze(0)
