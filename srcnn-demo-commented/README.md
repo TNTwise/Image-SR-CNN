@@ -34,6 +34,18 @@ python bicubic.py --path ../datasets/Set14/original ../datasets/Set5/original --
 python train.py --epochs 2500
 ```
 
+## Inference
+
+From the `srcnn-demo-commented` directory, run SPAN with the included sample
+image and default checkpoint:
+
+```bash
+python scripts/inference_model.py
+```
+
+To select a trained state-dict checkpoint, input image, or output path, use
+`--weights`, `--image`, and `--output`.
+
 Resources:
 https://debuggercafe.com/srcnn-implementation-in-pytorch-for-image-super-resolution/
 
