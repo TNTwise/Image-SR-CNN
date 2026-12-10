@@ -7,6 +7,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import torch
 from torchvision.utils import save_image
+from hyperparameters import MODEL
 plt.style.use('ggplot')
 
 
@@ -29,7 +30,7 @@ def save_plot(train_loss, val_loss, train_psnr, val_psnr):
     plt.xlabel('Epochs')
     plt.ylabel('PSNR (dB)')
     plt.legend()
-    plt.savefig('../outputs/psnr.png')
+    plt.savefig(f'../outputs/{MODEL.value.lower()}_psnr.png')
     plt.close()
 
 

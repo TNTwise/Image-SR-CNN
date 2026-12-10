@@ -21,6 +21,8 @@ python -m pip install -r requirements.txt
 Set the model and hyperparameters in `implementation/hyperparameters.py`.
 
 The training script's `--epochs` option can still override the configured default.
+When regenerating patches, `patchify_image.py` replaces existing PNG patches so
+patches created with different `PATCH_SIZE` values are not mixed.
 
 From the `implementation` directory, run:
 
@@ -31,6 +33,18 @@ python bicubic.py --path ../datasets/Set14/original ../datasets/Set5/original --
 
 python train.py --epochs 2500
 ```
+
+## Inference
+
+From the `srcnn-demo-commented` directory, run SPAN with the included sample
+image and default checkpoint:
+
+```bash
+python scripts/inference_model.py
+```
+
+To select a trained state-dict checkpoint, input image, or output path, use
+`--weights`, `--image`, and `--output`.
 
 Resources:
 https://debuggercafe.com/srcnn-implementation-in-pytorch-for-image-super-resolution/

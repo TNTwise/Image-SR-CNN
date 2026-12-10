@@ -42,7 +42,7 @@ for image in images:
     print(f"Original image dimensions: {w}, {h}")
     orig_img.save(f"{save_path_hr}/{image_name}")
     image = orig_img.resize((int(w*scale_factor), int(h*scale_factor)), Image.BICUBIC)
-    if MODEL == ModelEnum.SRCNN:
-        # Upscale using BICUBIC. (only for SRCNN)
+    if MODEL in (ModelEnum.SRCNN, ModelEnum.SRCNN_FAT):
+        # Upscale using BICUBIC. (only for SRCNN variants)
         image = image.resize((w, h), Image.BICUBIC)
     image.save(f"{save_path_lr}/{image_name}")

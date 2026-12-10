@@ -1,62 +1,105 @@
 import argparse
+import pickle
+import sys
+from pathlib import Path
+
+import numpy as np
 import torch
 from PIL import Image
-import cv2
-import numpy as np
 
-DEFAULT_MODEL_PATH = "../outputs/model.pth"
-IMAGE_PATH = "../datasets/Set14/LRbicx2/baboon.png"
+SCRIPT_DIR = Path(__file__).resolve().parent
+PROJECT_DIR = SCRIPT_DIR.parent
+IMPLEMENTATION_DIR = PROJECT_DIR / "implementation"
+sys.path.insert(0, str(IMPLEMENTATION_DIR))
 
-parser = argparse.ArgumentParser()
-parser.add_argument(
-    '-m', '--model', default=DEFAULT_MODEL_PATH, type=str,
-    help='the path of the model to run'
-)
-parser.add_argument(
-    '-a', '--arch', default="SPAN", type=str,
-    help='the architecture of the model to run'
-)
-args = vars(parser.parse_args())
-MODEL_PATH = args['model']
+from archs.srcnn import SRCNN
+from archs.srcnn_128 import SRCNN as SRCNN_128
 
-import sys
-sys.path.append("../implementation")
-import archs.fdat as fdat
-import archs.span as span
-import archs.srcnn as srcnn
+from hyperparameters import ModelEnum, UPSCALE_FACTOR, MODEL
 
-model = ()
 
-match args['arch']:
-    case "SRCNN":
-        model = srcnn.SRCNN()
-    case "SPAN":
-        model = span.SPAN(3, 3, upscale=2)
-    case "FDAT":
-        model = fdat.FDAT(num_in_ch=3, num_out_ch=3, scale=2)
-    case a:
-        raise Exception(f"unknowen architecture {a}, expected 'SRCNN', 'SPAN', or 'FDAT'")
+def main():
+    parser = argparse.ArgumentParser(description="Run SPAN super-resolution inference.")
+    parser.add_argument(
+        "--weights",
+        type=Path,
+        default=PROJECT_DIR / "outputs" / "model.pth",
+        help="Path to a SPAN state-dict checkpoint.",
+    )
+    parser.add_argument(
+        "--image",
+        type=Path,
+        default=SCRIPT_DIR / "baboon_downscaled.png",
+        help="Path to the low-resolution RGB input image.",
+    )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=SCRIPT_DIR / "out.png",
+        help="Path for the upscaled output image.",
+    )
+    parser.add_argument(
+        "--scale",
+        type=int,
+        default=UPSCALE_FACTOR,
+        help="Super-resolution scale used to construct the SPAN model.",
+    )
+    args = parser.parse_args()
 
-model_path = torch.load(MODEL_PATH)
+    if args.scale not in (2, 3, 4):
+        parser.error("--scale must be 2, 3, or 4")
+    if not args.weights.is_file():
+        parser.error(f"weights file not found: {args.weights}")
+    if not args.image.is_file():
+        parser.error(f"image file not found: {args.image}")
 
-model.load_state_dict(model_path)
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    if MODEL == ModelEnum.SRCNN:
+        model = SRCNN_128().to(device)
+    elif MODEL == ModelEnum.SRCNN_FAT:
+        model = SRCNN_128().to(device)
+    else:
+        raise ValueError(f"Unsupported SRCNN inference model: {MODEL}")
+    try:
+        checkpoint = torch.load(args.weights, map_location=device, weights_only=True)
+    except (TypeError, pickle.UnpicklingError):
+        checkpoint = torch.load(args.weights, map_location=device, weights_only=False)
 
-image = Image.open(IMAGE_PATH).convert('RGB')
-if model == "SRCNN":
-    image = image.resize([image.width*2, image.height*2], resample=Image.Resampling.BICUBIC)
-image = np.array(image, dtype=np.float32)
-image /= 255.
-image = image.transpose([2, 0, 1])
+    if isinstance(checkpoint, dict) and "model_state_dict" in checkpoint:
+        state_dict = checkpoint["model_state_dict"]
+    else:
+        state_dict = checkpoint
+    model.load_state_dict(state_dict)
+    model.eval()
 
-input_tensor = torch.tensor(image, dtype=torch.float)
+    image = Image.open(args.image).convert("RGB")
+    if isinstance(model, (SRCNN, SRCNN_128)):
+        image = image.resize(
+            (image.width * args.scale, image.height * args.scale),
+            resample=Image.Resampling.BICUBIC,
+        )
+    image_array = np.asarray(image, dtype=np.float32) / 255.0
+    
+    input_tensor = torch.from_numpy(image_array.transpose(2, 0, 1)).unsqueeze(0)
+    input_tensor = input_tensor.to(device)
 
-model.eval()
-with torch.no_grad():
-    outputs = model(input_tensor.unsqueeze(0))
+    with torch.inference_mode():
+        output = model(input_tensor)
 
-output_image = outputs.squeeze(0).cpu().numpy()
-output_image = output_image.transpose(1, 2, 0)
-output_image = np.clip(output_image * 255, 0, 255).astype(np.uint8)
-output_image = cv2.cvtColor(output_image, cv2.COLOR_RGB2BGR)
+    output_array = (
+        output[0]
+        .permute(1, 2, 0)
+        .clamp(0, 1)
+        .mul(255)
+        .round()
+        .byte()
+        .cpu()
+        .numpy()
+    )
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(output_array, mode="RGB").save(args.output)
+    print(f"Saved {output_array.shape[1]}x{output_array.shape[0]} image to {args.output}")
 
-cv2.imwrite("out.png", output_image)
+
+if __name__ == "__main__":
+    main()

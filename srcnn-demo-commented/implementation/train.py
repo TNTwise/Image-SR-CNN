@@ -3,6 +3,7 @@ The actual training script.
 """
 # architectures
 import archs.srcnn as srcnn
+import archs.srcnn_128 as srcnn_128
 import archs.span as span
 import archs.fdat as fdat
 
@@ -65,13 +66,15 @@ print('loading model: ' + MODEL.__str__())
 match MODEL:
     case ModelEnum.SRCNN:
         model = srcnn.SRCNN().to(device)
+    case ModelEnum.SRCNN_FAT:
+        model = srcnn_128.SRCNN().to(device)
     case ModelEnum.SPAN:
         model = span.SPAN(3,3, upscale=UPSCALE_FACTOR).to(device)
     case ModelEnum.FDAT:
         model = fdat.FDAT(num_in_ch=3, num_out_ch=3, scale=UPSCALE_FACTOR).to(device)
 if args['weights'] is not None:
     print('Loading weights to resume training...')
-    checkpoint = torch.load(args['weights'])
+    checkpoint = torch.load(args['weights'], weights_only=False)
     model.load_state_dict(checkpoint['model_state_dict'])
 # Optimizer.
 optimizer = optim.Adam(model.parameters(), lr=lr)
@@ -115,7 +118,7 @@ def train(model, dataloader):
         # Update the parameters.
         optimizer.step()
         # Add loss of each item (total items in a batch = batch size).
-        running_loss += loss.item()
+        running_loss += loss.item() * image_data.size(0)
         # Calculate batch psnr (once every `batch_size` iterations).
         batch_psnr =  psnr(label, outputs)
         running_psnr += batch_psnr
@@ -135,7 +138,7 @@ def validate(model, dataloader, epoch):
             outputs, label = align_spatial_dimensions(outputs, label)
             loss = criterion(outputs, label)
             # Add loss of each item (total items in a batch = batch size) .
-            running_loss += loss.item()
+            running_loss += loss.item() * image_data.size(0)
             # Calculate batch psnr (once every `batch_size` iterations).
             batch_psnr = psnr(label, outputs)
             running_psnr += batch_psnr
