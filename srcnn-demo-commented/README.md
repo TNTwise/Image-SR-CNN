@@ -1,4 +1,4 @@
-This is just a followed tutorial to get an understanding of CNN-SR training.
+This is modified code from a SRCNN tutorial
 Example datasets: 
 https://drive.google.com/drive/folders/1B3DJGQKB6eNdwuQIhdskA64qUuVKLZ9u
 
