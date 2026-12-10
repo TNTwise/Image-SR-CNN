@@ -55,7 +55,7 @@ def main():
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     if MODEL == ModelEnum.SRCNN:
-        model = SRCNN().to(device)
+        model = SRCNN_128().to(device)
     elif MODEL == ModelEnum.SRCNN_FAT:
         model = SRCNN_128().to(device)
     else:

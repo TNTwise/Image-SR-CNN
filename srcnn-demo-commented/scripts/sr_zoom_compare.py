@@ -147,7 +147,7 @@ if __name__ == "__main__":
         bicubic_path="monarch_2xbicubicdownscale.png",
         model_paths={
             "SRCNN 100 epochs": "out_srcnn_100.pth.png",
-            "SRCNN 2200 epochs": "out_srcnn_2486.pth.png",
+            "SRCNN FAT 2200 epochs": "srcnn_fat.png",
         },
         output_path="out/comparison_01.png",
         crop_box=None,       # Or pass (x1, y1, x2, y2)
