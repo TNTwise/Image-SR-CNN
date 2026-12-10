@@ -23,6 +23,7 @@ from enum import Enum
 class ModelEnum(Enum):
     SPAN = "SPAN"
     SRCNN = "SRCNN"
+    SRCNN_FAT = "SRCNN_FAT"
     FDAT = "FDAT"
 
 

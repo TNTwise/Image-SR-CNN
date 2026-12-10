@@ -3,6 +3,7 @@ The actual training script.
 """
 # architectures
 import archs.srcnn as srcnn
+import archs.srcnn_128 as srcnn_128
 import archs.span as span
 import archs.fdat as fdat
 
@@ -65,6 +66,8 @@ print('loading model: ' + MODEL.__str__())
 match MODEL:
     case ModelEnum.SRCNN:
         model = srcnn.SRCNN().to(device)
+    case ModelEnum.SRCNN_FAT:
+        model = srcnn_128.SRCNN().to(device)
     case ModelEnum.SPAN:
         model = span.SPAN(3,3, upscale=UPSCALE_FACTOR).to(device)
     case ModelEnum.FDAT:

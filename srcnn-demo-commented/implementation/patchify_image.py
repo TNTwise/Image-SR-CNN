@@ -77,8 +77,8 @@ def create_patches(
                 h, w, _ = patch.shape
                 image = cv2.resize(patch, (int(w/UPSCALE_FACTOR), int(h/UPSCALE_FACTOR)),
                                         interpolation=cv2.INTER_CUBIC)
-                if MODEL == ModelEnum.SRCNN:
-                    # Now upscale using BICUBIC. (ONLY IF SRCNN)
+                if MODEL in (ModelEnum.SRCNN, ModelEnum.SRCNN_FAT):
+                    # Now upscale using BICUBIC. (ONLY IF SRCNN VARIANT)
                     image = cv2.resize(image, (w, h), 
                                             interpolation=cv2.INTER_CUBIC)
                 cv2.imwrite(
