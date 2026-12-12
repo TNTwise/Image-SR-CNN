@@ -12,6 +12,9 @@ PROJECT_DIR = SCRIPT_DIR.parent
 IMPLEMENTATION_DIR = PROJECT_DIR / "implementation"
 sys.path.insert(0, str(IMPLEMENTATION_DIR))
 
+# you can change architecture here
+# this will influence what models you can run
+# make sure to edit it on line 61
 from archs.srcnn import SRCNN
 from archs.srcnn_128 import SRCNN as SRCNN_128
 
